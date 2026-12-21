@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猎头年度收入测算 · 业绩提成计算器</title>
+<style>
+  :root{
+    --paper:#F4F1E8;
+    --card:#FFFDF8;
+    --ink:#1C1D1A;
+    --muted:#78746A;
+    --line:#E3DDD0;
+    --line-strong:#CFC8B7;
+    --green:#1B5E45;
+    --green-soft:#E8F0EA;
+    --amber:#A9762A;
+    --amber-soft:#F8EEDA;
+    --red:#A33A2E;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1160px;margin:0 auto;padding:36px 22px 90px}
+  .serif{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+
+  /* ---------- header ---------- */
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;
+    padding-bottom:20px;border-bottom:1px solid var(--line-strong);margin-bottom:26px;flex-wrap:wrap}
+  header h1{margin:0;font-size:27px;font-weight:600;letter-spacing:.02em;line-height:1.2}
+  header h1 span{color:var(--green)}
+  header .sub{margin-top:7px;color:var(--muted);font-size:12.5px;letter-spacing:.03em}
+  header .meta{font-size:11.5px;color:var(--muted);text-align:right;letter-spacing:.08em;text-transform:uppercase}
+  header .meta b{display:block;font-size:13px;color:var(--ink);letter-spacing:.02em;margin-top:4px;font-weight:500}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:18px;align-items:start}
+  @media (max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card + .card{margin-top:16px}
+  .card h2{margin:0 0 16px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:9px;letter-spacing:.02em}
+  .step{width:21px;height:21px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;
+    display:grid;place-items:center;font-weight:500;flex:none}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .hint b{color:var(--ink);font-weight:500}
+
+  /* ---------- salary ---------- */
+  .field-label{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:7px}
+  .input-box{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:9px 12px;transition:.15s}
+  .input-box:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .input-box .cur{color:var(--muted);font-size:14px}
+  .input-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;
+    font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--ink)}
+  .input-box .unit{font-size:12px;color:var(--muted);flex:none}
+
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .level{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;
+    transition:.15s;user-select:none;text-align:left;font:inherit;color:inherit;width:100%}
+  .level:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+  .level.on{background:var(--green-soft);border-color:var(--green)}
+  .level .n{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .level .g{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .level .g em{font-style:normal;color:var(--amber)}
+  .level .r{font-size:10.5px;color:var(--green);margin-top:6px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .level .dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--line-strong);flex:none}
+  .level.on .dot{background:var(--green);border-color:var(--green)}
+
+  /* ---------- deals ---------- */
+  .deal-head{display:grid;grid-template-columns:1fr 116px 26px;gap:8px;padding:0 2px 8px;
+    font-size:11px;color:var(--muted);letter-spacing:.08em;border-bottom:1px solid var(--line)}
+  .deal-head span:last-child{text-align:center}
+  .deal-row{display:grid;grid-template-columns:1fr 116px 26px;gap:8px;align-items:center;
+    padding:7px 2px;border-bottom:1px dashed var(--line)}
+  .deal-row:last-of-type{border-bottom:0}
+  .deal-row input{width:100%;border:1px solid transparent;background:transparent;border-radius:7px;
+    padding:6px 7px;font:inherit;font-size:13px;color:var(--ink);outline:0;transition:.12s}
+  .deal-row input:hover{background:#fff;border-color:var(--line)}
+  .deal-row input:focus{background:#fff;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .deal-row input.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+  .deal-row .del{border:0;background:transparent;color:#B9B2A3;cursor:pointer;font-family:inherit;font-size:16px;line-height:1;
+    padding:4px;border-radius:6px;transition:.12s}
+  .deal-row .del:hover{color:var(--red);background:#F6E7E3}
+  .deal-row.empty input.amt::placeholder{color:#C9C2B3}
+
+  .deal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:9px;
+    padding:7px 13px;font:inherit;font-size:12.5px;cursor:pointer;transition:.15s;display:inline-flex;
+    align-items:center;gap:6px}
+  .btn:hover{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.link{border:0;background:transparent;color:var(--muted);padding:6px 2px}
+  .btn.link:hover{color:var(--red);background:transparent}
+  .sum-tag{font-size:12.5px;color:var(--muted)}
+  .sum-tag b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--ink);color:#F6F3EA;border-color:var(--ink);position:relative;overflow:hidden;
+    padding:22px}
+  .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(27,94,69,.55),transparent 70%)}
+  .hero .label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#A8A498;position:relative}
+  .hero .big{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;font-size:42px;line-height:1.12;
+    letter-spacing:-.01em;margin:8px 0 10px;font-variant-numeric:tabular-nums;position:relative}
+  .hero .big small{font-size:18px;color:#B9B5A8;margin-right:5px}
+  .hero .monthly{font-size:12.5px;color:#A8A498;position:relative}
+  .hero .monthly b{color:#F6F3EA;font-weight:500;font-variant-numeric:tabular-nums}
+  .hero .split{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.13);
+    border-radius:9px;overflow:hidden;margin-top:16px;position:relative}
+  .hero .split div{background:var(--ink);padding:10px 11px}
+  .hero .split .k{font-size:10.5px;color:#A8A498;letter-spacing:.06em}
+  .hero .split .v{font-size:14.5px;margin-top:3px;font-variant-numeric:tabular-nums;font-weight:500}
+  .hero .split .v.neg{color:#E8A99D}
+
+  /* ---------- rows ---------- */
+  .line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;
+    border-bottom:1px dashed var(--line);font-size:13px}
+  .line:last-child{border-bottom:0}
+  .line .k{color:var(--muted)}
+  .line .v{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+  .line .v.neg{color:var(--red)}
+  .line.total{border-top:1px solid var(--line-strong);border-bottom:0;margin-top:4px;padding-top:11px;
+    font-size:13.5px}
+  .line.total .k{color:var(--ink);font-weight:600}
+  .line.total .v{font-size:16px;color:var(--green);font-weight:600}
+  .line.section .k{font-size:11px;letter-spacing:.1em;color:#9A9587;text-transform:uppercase}
+
+  .tier{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:8px 0;
+    border-bottom:1px dashed var(--line);font-size:12.5px}
+  .tier:last-child{border-bottom:0}
+  .tier .rate{font-size:10.5px;font-weight:600;color:var(--green);background:var(--green-soft);
+    border-radius:5px;padding:2px 6px;font-variant-numeric:tabular-nums}
+  .tier .mid{min-width:0}
+  .tier .lab{color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:8px}
+  .tier .lab b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+  .tier .bar{height:4px;background:#EFEADF;border-radius:99px;overflow:hidden;margin-top:5px}
+  .tier .bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .35s}
+  .tier .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;font-size:12.5px}
+  .tier.zero{opacity:.45}
+
+  /* ---------- rewards ---------- */
+  .reward{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line);
+    border-radius:10px;margin-bottom:8px;background:#fff}
+  .reward:last-child{margin-bottom:0}
+  .reward .ic{width:18px;height:18px;border-radius:50%;border:1px solid var(--line-strong);flex:none;
+    display:grid;place-items:center;font-size:11px;color:transparent;margin-top:1px}
+  .reward.ok{background:var(--green-soft);border-color:#CFE1D5}
+  .reward.ok .ic{background:var(--green);border-color:var(--green);color:#fff}
+  .reward .t{flex:1;min-width:0}
+  .reward .t .n{font-size:12.5px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+  .reward .t .n b{font-variant-numeric:tabular-nums;color:var(--green)}
+  .reward .t .d{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .reward .prog{height:4px;background:#EFEADF;border-radius:99px;overflow:hidden;margin-top:6px}
+  .reward .prog i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .35s}
+  .reward.ok .prog i{background:var(--green)}
+
+  /* ---------- ladder ---------- */
+  .ladder{display:flex;gap:3px;height:9px;margin:2px 0 10px}
+  .lad{background:#EFEADF;border-radius:3px;overflow:hidden;position:relative}
+  .lad i{position:absolute;left:0;top:0;bottom:0;background:var(--green);opacity:.9;transition:width .35s}
+  .lad-cap{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);
+    font-variant-numeric:tabular-nums;letter-spacing:.03em}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:2px 7px;border-radius:99px;
+    background:var(--amber-soft);color:var(--amber);letter-spacing:.02em}
+  .badge.g{background:var(--green-soft);color:var(--green)}
+
+  footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;color:#96917F;
+    line-height:1.9}
+  footer b{color:#6E6959;font-weight:500}
+  @media (max-width:520px){
+    .wrap{padding:24px 14px 60px}
+    header h1{font-size:22px}
+    .hero .big{font-size:32px}
+    .hero .split{grid-template-columns:1fr 1fr}
+    .deal-head,.deal-row{grid-template-columns:1fr 96px 24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>猎头<span>年度收入</span>测算</h1>
+      <div class="sub">按月薪倍数分段累进提成 · 个人业绩实时测算</div>
+    </div>
+    <div class="meta">Rules v1.0<b>超额累进 · 成本抵扣</b></div>
+  </header>
+
+  <div class="grid">
+    <!-- 左：输入 -->
+    <div>
+      <section class="card">
+        <h2><span class="step">1</span>薪资与职级</h2>
+        <div class="field-label">月薪（决定各档门槛：60 / 90 / 120 倍）</div>
+        <div class="input-box">
+          <span class="cur">¥</span>
+          <input id="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="12000">
+          <span class="unit">/ 月</span>
+        </div>
+        <div class="level-grid" id="levels"></div>
+        <p class="hint" style="margin:12px 0 0">职级决定分段比例。各档门槛 = 月薪 × <b>60 / 90 / 120</b> 倍，按年度个人回款<b>分段累进</b>计算。</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span>业绩明细（每单回款分成）</h2>
+        <div class="deal-head"><span>客户 / 职位</span><span style="text-align:right">回款金额（元）</span><span>删</span></div>
+        <div id="dealList"></div>
+        <div class="deal-foot">
+          <div>
+            <button class="btn primary" id="addDeal">+ 添加一单</button>
+            <button class="btn" id="reset" style="margin-left:6px">清空</button>
+          </div>
+          <div class="sum-tag" id="dealSum"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右：结果 -->
+    <div id="results">
+      <div class="hero">
+        <div class="label">全年税前总收入</div>
+        <div class="big" id="heroTotal"><small>¥</small>0</div>
+        <div class="monthly" id="heroMonthly"></div>
+        <div class="split">
+          <div><div class="k">全年底薪</div><div class="v" id="heroBase">¥0</div></div>
+          <div><div class="k">年度提成</div><div class="v" id="heroComm">¥0</div></div>
+          <div><div class="k">额外奖励</div><div class="v" id="heroBonus">¥0</div></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>分段提成明细</h2>
+        <div class="ladder" id="ladder"></div>
+        <div class="lad-cap" id="ladderCap"></div>
+        <div style="margin-top:14px" id="tiers"></div>
+        <div class="line" style="margin-top:10px"><span class="k">分段累计提成总额</span><span class="v" id="commTotal">¥0</span></div>
+        <div class="line"><span class="k">减：年度成本（月薪 × 12 × 1.3）</span><span class="v neg" id="cost">-¥0</span></div>
+        <div class="line total"><span class="k">年度提成（负数按 0 计）</span><span class="v" id="commNet">¥0</span></div>
+        <div class="line"><span class="k">加：全年底薪（月薪 × 12）</span><span class="v" id="baseLine">¥0</span></div>
+        <div class="line"><span class="k">加：额外奖励</span><span class="v" id="bonusLine">¥0</span></div>
+        <div class="line total"><span class="k">全年税前总收入</span><span class="v" id="grand">¥0</span></div>
+      </section>
+
+      <section class="card">
+        <h2>额外奖励达标情况</h2>
+        <div id="rewards"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div><b>口径说明</b>：门槛按月薪倍数设定 60 / 90 / 120 倍，按个人年度累计回款分段累进；年度成本扣减 = 月薪 × 12 × 1.3；提成为负时按 0 发放，底薪保底不倒扣。</div>
+    <div>出国游：11 月 30 日前个人回款达到 60 倍月薪及以上（业绩低于 60 万按 60 万计），奖励 10,000 元团费。造富计划：回款达 150 / 200 / 300 / 500 万分别奖励 5 / 10 / 20 / 50 万，且需完成月薪 120 倍以上方可生效。</div>
+    <div style="margin-top:6px">仅作个人测算参考，最终以公司核算口径为准。数据仅保存在本机浏览器，不会上传。</div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- 规则数据 ---------- */
+  const LEVELS = [
+    { id:'c3', name:'助理顾问',        grade:'C3 / C4', range:'5–10K',  rates:[0.38,0.40,0.42,0.44] },
+    { id:'c5', name:'顾问',            grade:'C5 / C6', range:'8–15K',  rates:[0.38,0.42,0.44,0.46] },
+    { id:'c7', name:'M线 / 资深顾问',  grade:'C7 / C8', range:'10–20K', rates:[0.38,0.44,0.46,0.48] },
+    { id:'c9', name:'高级总监 / 首席顾问', grade:'C9', range:'15–30K', rates:[0.38,0.45,0.48,0.50] }
+  ];
+  const WEALTH = [
+    { min:5000000, amt:500000 },
+    { min:3000000, amt:200000 },
+    { min:2000000, amt:100000 },
+    { min:1500000, amt:50000 }
+  ];
+  const KEY = 'hunter-income-v1';
+  let state = { salary:'12000', level:'c5', deals:[{name:'',amt:''},{name:'',amt:''}] };
+
+  /* ---------- 工具函数 ---------- */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+  function parseMoney(v){
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (!v) return 0;
+    let s = String(v).replace(/[,，\s¥￥元]/g, '');
+    let mul = 1;
+    if (/[万wW]/.test(s)) { mul = 10000; s = s.replace(/[万wW]/g, ''); }
+    const n = parseFloat(s);
+    return isFinite(n) ? n * mul : 0;
+  }
+  const round = n => Math.round(n);
+  const num = n => round(n).toLocaleString('zh-CN');
+  const money = n => '¥' + num(n);
+  const pct = r => Math.round(r * 100) + '%';
+  const wan = n => (n / 10000).toFixed(n % 10000 === 0 ? 0 : 1) + ' 万';
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function load(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s && typeof s === 'object' && Array.isArray(s.deals)) {
+        state = { salary:String(s.salary ?? '12000'), level:s.level || 'c5',
+                  deals:s.deals.map(d => ({ name:d.name || '', amt:String(d.amt ?? '') })) };
+      }
+    } catch(e){}
+  }
+
+  /* ---------- 核心计算 ---------- */
+  function calc(){
+    const salary = Math.max(0, parseMoney(state.salary));
+    const L = LEVELS.find(l => l.id === state.level) || LEVELS[1];
+    const total = state.deals.reduce((s, d) => s + Math.max(0, parseMoney(d.amt)), 0);
+    const th = [60, 90, 120].map(k => k * salary);
+    const bounds = [0, th[0], th[1], th[2], Infinity];
+
+    const tiers = L.rates.map((rate, i) => {
+      const lo = bounds[i], hi = bounds[i + 1];
+      const cap = isFinite(hi) ? Math.max(0, hi - lo) : Infinity;
+      const amt = Math.max(0, Math.min(total, hi) - lo);
+      return { rate, lo, hi, cap, amt, comm: amt * rate };
+    });
+
+    const commTotal = tiers.reduce((s, t) => s + t.comm, 0);
+    const cost = salary * 12 * 1.3;
+    const commNet = Math.max(0, commTotal - cost);
+    const base = salary * 12;
+
+    const travelNeed = Math.max(60 * salary, 600000);
+    const travel = total > 0 && total >= travelNeed ? 10000 : 0;
+
+    const wealthGate = total > 0 && total >= 120 * salary;
+    const wealthHit = wealthGate ? WEALTH.find(w => total >= w.min) || null : null;
+    const wealth = wealthHit ? wealthHit.amt : 0;
+
+    const bonus = travel + wealth;
+    return { salary, L, total, th, tiers, commTotal, cost, commNet, base,
+             travelNeed, travel, wealthGate, wealth, wealthHit, bonus,
+             income: base + commNet + bonus };
+  }
+
+  /* ---------- 渲染：职级 ---------- */
+  function renderLevels(){
+    $('levels').innerHTML = LEVELS.map(l => `
+      <button class="level ${l.id === state.level ? 'on' : ''}" data-id="${l.id}" type="button">
+        <div class="n">${l.name}<span class="dot"></span></div>
+        <div class="g">${l.grade} · <em>${l.range}</em></div>
+        <div class="r">${l.rates.map(pct).join(' / ')}</div>
+      </button>`).join('');
+    $('levels').querySelectorAll('.level').forEach(b => {
+      b.onclick = () => { state.level = b.dataset.id; save(); renderLevels(); renderResults(); };
+    });
+  }
+
+  /* ---------- 渲染：业绩明细 ---------- */
+  function renderDeals(){
+    const box = $('dealList');
+    box.innerHTML = state.deals.map((d, i) => `
+      <div class="deal-row ${d.amt ? '' : 'empty'}">
+        <input data-i="${i}" data-f="name" value="${esc(d.name)}" placeholder="例：字节跳动 · 后端专家" autocomplete="off">
+        <input class="amt" data-i="${i}" data-f="amt" inputmode="decimal" value="${esc(d.amt)}" placeholder="0" autocomplete="off">
+        <button class="del" data-i="${i}" type="button" title="删除这一单">×</button>
+      </div>`).join('');
+
+    box.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const i = +inp.dataset.i, f = inp.dataset.f;
+        if (!state.deals[i]) return;
+        state.deals[i][f] = inp.value;
+        if (f === 'amt') inp.closest('.deal-row').classList.toggle('empty', !inp.value);
+        save(); renderResults();
+      });
+    });
+    box.querySelectorAll('.del').forEach(btn => {
+      btn.onclick = () => {
+        state.deals.splice(+btn.dataset.i, 1);
+        if (!state.deals.length) state.deals.push({ name:'', amt:'' });
+        save(); renderDeals(); renderResults();
+      };
+    });
+  }
+
+  /* ---------- 渲染：结果 ---------- */
+  const TIER_LABEL = ['60 倍以内', '60–90 倍', '90–120 倍', '120 倍以上'];
+
+  function renderResults(){
+    const c = calc();
+    const mult = c.salary > 0 ? (c.total / c.salary).toFixed(1) : '—';
+
+    $('heroTotal').innerHTML = `<small>¥</small>${num(c.income)}`;
+    $('heroMonthly').innerHTML =
+      `折合月均 <b>${money(c.income / 12)}</b> · 年度回款 <b>${money(c.total)}</b> · 约 <b>${mult}</b> 倍月薪`;
+    $('heroBase').textContent = money(c.base);
+    $('heroComm').textContent = money(c.commNet);
+    $('heroBonus').textContent = money(c.bonus);
+
+    const cnt = state.deals.filter(d => parseMoney(d.amt) > 0).length;
+    $('dealSum').innerHTML = `共 ${cnt} 单 · 合计 <b>${money(c.total)}</b>`;
+
+    /* 阶梯条：宽 60:30:30:30 → 40/20/20/20 */
+    const W = [40, 20, 20, 20];
+    $('ladder').innerHTML = c.tiers.map((t, i) => {
+      let fill;
+      if (i === 3) fill = t.amt > 0 ? 100 : 0;
+      else fill = t.cap > 0 ? Math.min(1, t.amt / t.cap) * 100 : 0;
+      return `<div class="lad" style="flex:${W[i]}" title="${TIER_LABEL[i]} ${pct(t.rate)}"><i style="width:${fill}%"></i></div>`;
+    }).join('');
+    $('ladderCap').innerHTML = ['0', `60× ${wan(c.th[0])}`, `90× ${wan(c.th[1])}`, `120× ${wan(c.th[2])}`]
+      .map(t => `<span>${t}</span>`).join('');
+
+    $('tiers').innerHTML = c.tiers.map((t, i) => {
+      let fill, range;
+      if (i === 3) { fill = t.amt > 0 ? 100 : 0; range = `超过 ${wan(c.th[2])}`; }
+      else { fill = t.cap > 0 ? Math.min(1, t.amt / t.cap) * 100 : 0;
+             range = i === 0 ? `0 – ${wan(t.hi)}` : `${wan(t.lo)} – ${wan(t.hi)}`; }
+      return `
+        <div class="tier ${t.amt > 0 ? '' : 'zero'}">
+          <span class="rate">${pct(t.rate)}</span>
+          <div class="mid">
+            <div class="lab"><span>${TIER_LABEL[i]} · ${range}</span><b>${t.amt > 0 ? money(t.amt) : '—'}</b></div>
+            <div class="bar"><i style="width:${fill}%"></i></div>
+          </div>
+          <span class="val">${money(t.comm)}</span>
+        </div>`;
+    }).join('');
+
+    $('commTotal').textContent = money(c.commTotal);
+    $('cost').textContent = '-' + money(c.cost);
+    $('commNet').textContent = money(c.commNet);
+    $('baseLine').textContent = money(c.base);
+    $('bonusLine').textContent = money(c.bonus);
+    $('grand').textContent = money(c.income);
+
+    renderRewards(c);
+  }
+
+  function renderRewards(c){
+    const p = c.travelNeed > 0 ? Math.min(100, c.total / c.travelNeed * 100) : (c.total > 0 ? 100 : 0);
+    const chips = WEALTH.slice().sort((a, b) => a.min - b.min).map(w => {
+      const ok = c.wealthGate && c.total >= w.min;
+      return `<span class="badge ${ok ? 'g' : ''}">${w.min / 10000}万 → ${w.amt / 10000}万</span>`;
+    }).join('');
+
+    $('rewards').innerHTML = `
+      <div class="reward ${c.travel ? 'ok' : ''}">
+        <div class="ic">✓</div>
+        <div class="t">
+          <div class="n"><span>出国游团费</span><b>${c.travel ? '¥10,000' : '未达标'}</b></div>
+          <div class="d">门槛 ${money(c.travelNeed)}（60 倍月薪，业绩低于 60 万按 60 万计）· 当前完成 ${p.toFixed(0)}%</div>
+          <div class="prog"><i style="width:${p}%"></i></div>
+        </div>
+      </div>
+      <div class="reward ${c.wealth ? 'ok' : ''}">
+        <div class="ic">✓</div>
+        <div class="t">
+          <div class="n"><span>造富计划</span><b>${c.wealth ? money(c.wealth) : '未达标'}</b></div>
+          <div class="d">${c.wealthGate
+            ? '已满足生效条件（回款 ≥ 月薪 120 倍），取最高达成档'
+            : `需回款 ≥ ${money(120 * c.salary)}（月薪 120 倍）方可生效`}</div>
+          <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">${chips}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- 事件 ---------- */
+  function boot(){
+    load();
+    $('salary').value = state.salary;
+
+    $('salary').addEventListener('input', e => {
+      state.salary = e.target.value; save(); renderResults();
+    });
+    $('addDeal').addEventListener('click', () => {
+      state.deals.push({ name:'', amt:'' });
+      save(); renderDeals(); renderResults();
+      const rows = $('dealList').querySelectorAll('.deal-row');
+      const last = rows[rows.length - 1];
+      if (last) last.querySelector('input.amt').focus();
+    });
+    $('reset').addEventListener('click', () => {
+      state.deals = [{ name:'', amt:'' }];
+      save(); renderDeals(); renderResults();
+    });
+
+    renderLevels();
+    renderDeals();
+    renderResults();
+  }
+  boot();
+</script>
+</body>
+</html>
