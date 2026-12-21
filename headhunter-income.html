@@ -103,6 +103,24 @@
   .sum-tag{font-size:12.5px;color:var(--muted)}
   .sum-tag b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
 
+  /* ---------- 函数试算 ---------- */
+  .fn-tag{font-size:10px;font-weight:400;color:var(--muted);border:1px solid var(--line);
+    border-radius:99px;padding:1px 7px;letter-spacing:.02em;margin-left:auto}
+  .fn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fn-cell{display:block}
+  .fn-cell .k{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
+  .input-box.small{padding:7px 10px}
+  .input-box.small input{font-size:16px}
+  .fn-out{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-top:15px;
+    padding-top:14px;border-top:1px solid var(--line)}
+  .fn-out .k{font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+  .fn-out .v{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;font-size:25px;line-height:1.2;
+    margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .fn-out .rt{text-align:right}
+  .fn-out .v.gold{color:var(--amber);font-weight:700}
+  .fn-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  @media (max-width:380px){.fn-out .v{font-size:21px}}
+
   /* ---------- hero ---------- */
   .hero{background:var(--ink);color:#F6F3EA;border-color:var(--ink);position:relative;overflow:hidden;
     padding:22px}
@@ -228,6 +246,40 @@
           <div class="sum-tag" id="dealSum"></div>
         </div>
       </section>
+
+      <section class="card">
+        <h2><span class="step">ƒ</span>函数试算<span class="fn-tag">不影响上方明细</span></h2>
+        <div class="fn-grid">
+          <label class="fn-cell">
+            <span class="k">X · 月薪</span>
+            <div class="input-box small">
+              <span class="cur">¥</span>
+              <input id="fx" type="text" inputmode="decimal" autocomplete="off" placeholder="12000">
+            </div>
+          </label>
+          <label class="fn-cell">
+            <span class="k">Y · 年度回款</span>
+            <div class="input-box small">
+              <span class="cur">¥</span>
+              <input id="fy" type="text" inputmode="decimal" autocomplete="off" placeholder="1000000">
+            </div>
+          </label>
+        </div>
+        <div class="fn-out">
+          <div>
+            <div class="k">Z · 全年税前总收入</div>
+            <div class="v" id="fz">¥0</div>
+          </div>
+          <div class="rt">
+            <div class="k">G · 毛利润</div>
+            <div class="v gold" id="fg">—</div>
+          </div>
+        </div>
+        <div class="fn-foot">
+          <span class="hint">G = Z ÷ Y，按当前职级比例试算。</span>
+          <button class="btn link" id="fnSync" type="button">↺ 同步当前数据</button>
+        </div>
+      </section>
     </div>
 
     <!-- 右：结果 -->
@@ -328,10 +380,12 @@
   }
 
   /* ---------- 核心计算 ---------- */
-  function calc(){
-    const salary = Math.max(0, parseMoney(state.salary));
+  function calc(salaryArg, totalArg){
+    const salary = Math.max(0, parseMoney(salaryArg !== undefined ? salaryArg : state.salary));
     const L = LEVELS.find(l => l.id === state.level) || LEVELS[1];
-    const total = state.deals.reduce((s, d) => s + Math.max(0, parseMoney(d.amt)), 0);
+    const total = totalArg !== undefined
+      ? Math.max(0, parseMoney(totalArg))
+      : state.deals.reduce((s, d) => s + Math.max(0, parseMoney(d.amt)), 0);
     const th = [60, 90, 120].map(k => k * salary);
     const bounds = [0, th[0], th[1], th[2], Infinity];
 
@@ -454,6 +508,14 @@
     $('grand').textContent = money(c.income);
 
     renderRewards(c);
+    renderFn();
+  }
+
+  /* ---------- 渲染：函数试算 ---------- */
+  function renderFn(){
+    const c = calc($('fx').value, $('fy').value);
+    $('fz').textContent = money(c.income);
+    $('fg').textContent = c.total > 0 ? (c.income / c.total * 100).toFixed(1) + '%' : '—';
   }
 
   function renderRewards(c){
@@ -491,6 +553,15 @@
 
     $('salary').addEventListener('input', e => {
       state.salary = e.target.value; save(); renderResults();
+    });
+    $('fx').value = state.salary;
+    $('fy').value = String(state.deals.reduce((s, d) => s + Math.max(0, parseMoney(d.amt)), 0) || '');
+    $('fx').addEventListener('input', renderFn);
+    $('fy').addEventListener('input', renderFn);
+    $('fnSync').addEventListener('click', () => {
+      $('fx').value = state.salary;
+      $('fy').value = String(state.deals.reduce((s, d) => s + Math.max(0, parseMoney(d.amt)), 0) || '');
+      renderFn();
     });
     $('addDeal').addEventListener('click', () => {
       state.deals.push({ name:'', amt:'' });
