@@ -109,6 +109,11 @@
   .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
     background:radial-gradient(circle,rgba(27,94,69,.55),transparent 70%)}
   .hero .label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#A8A498;position:relative}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1}
+  .hero .margin{text-align:right;flex:none;border-left:1px solid rgba(255,255,255,.16);padding-left:13px;margin-top:-2px}
+  .hero .margin span{display:block;font-size:10px;letter-spacing:.14em;color:#A8A498}
+  .hero .margin b{display:block;font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+    font-size:23px;font-weight:500;line-height:1.25;margin-top:3px;color:#F6F3EA;font-variant-numeric:tabular-nums}
   .hero .big{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;font-size:42px;line-height:1.12;
     letter-spacing:-.01em;margin:8px 0 10px;font-variant-numeric:tabular-nums;position:relative}
   .hero .big small{font-size:18px;color:#B9B5A8;margin-right:5px}
@@ -227,7 +232,13 @@
     <!-- 右：结果 -->
     <div id="results">
       <div class="hero">
-        <div class="label">全年税前总收入</div>
+        <div class="hero-top">
+          <div class="label">全年税前总收入</div>
+          <div class="margin" title="毛利润 = 全年税前总收入 ÷ 全年回款总额">
+            <span>毛利润</span>
+            <b id="heroMargin">—</b>
+          </div>
+        </div>
         <div class="big" id="heroTotal"><small>¥</small>0</div>
         <div class="monthly" id="heroMonthly"></div>
         <div class="split">
@@ -397,6 +408,7 @@
     const mult = c.salary > 0 ? (c.total / c.salary).toFixed(1) : '—';
 
     $('heroTotal').innerHTML = `<small>¥</small>${num(c.income)}`;
+    $('heroMargin').textContent = c.total > 0 ? (c.income / c.total * 100).toFixed(1) + '%' : '—';
     $('heroMonthly').innerHTML =
       `折合月均 <b>${money(c.income / 12)}</b> · 年度回款 <b>${money(c.total)}</b> · 约 <b>${mult}</b> 倍月薪`;
     $('heroBase').textContent = money(c.base);
