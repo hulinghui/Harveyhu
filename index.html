@@ -370,6 +370,41 @@
         .batch-note { margin-top: 10px; color: #98a19b; font-size: 10px; line-height: 1.6; }
         .batch-empty { padding: 40px 20px; text-align: center; color: var(--subtle); }
 
+        /* AI 候选人匹配 */
+        .ai-intro-card {
+            display: flex; align-items: flex-start; gap: 14px; padding: 18px;
+            border: 1px solid #dfe8e2; border-radius: 12px;
+            background: linear-gradient(135deg, #f4faf6, #fbfdfb);
+        }
+        .ai-intro-icon { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 12px; background: #e4f3ea; color: var(--primary); }
+        .ai-intro-icon .icon { width: 21px; height: 21px; }
+        .ai-intro-title { color: #26332b; font-size: 14px; font-weight: 650; }
+        .ai-intro-card p { margin: 6px 0 0; color: #7b8880; font-size: 12px; line-height: 1.6; }
+        .ai-intro-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; color: #8d9992; font-size: 11px; }
+        .ai-intro-card .btn { margin-left: auto; flex: 0 0 auto; }
+        .ai-config { margin-bottom: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fafcfa; }
+        .ai-config .form-grid { gap: 13px; }
+        .ai-config-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+        .ai-loading { display: flex; align-items: center; gap: 14px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfb; }
+        .ai-spinner { width: 22px; height: 22px; flex: 0 0 auto; border: 2px solid #d6e5dc; border-top-color: var(--primary); border-radius: 50%; animation: ai-spin 0.8s linear infinite; }
+        @keyframes ai-spin { to { transform: rotate(360deg); } }
+        .ai-results-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; color: #8d9992; font-size: 11px; }
+        .ai-result { margin-bottom: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+        .ai-result-head { display: flex; align-items: center; gap: 11px; }
+        .ai-result-head .btn { margin-left: auto; min-height: 32px; padding: 0 12px; font-size: 11px; }
+        .ai-score { display: inline-flex; align-items: center; height: 20px; margin-left: 8px; padding: 0 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+        .ai-score.high { background: #e3f3e9; color: #22704f; }
+        .ai-score.mid { background: #f6efdf; color: #98712a; }
+        .ai-score.low { background: #f1f2f1; color: #7e8881; }
+        .ai-reason { margin: 10px 0 0; color: #55635a; font-size: 12px; line-height: 1.7; }
+        .ai-result .tag-list { margin-top: 9px; min-width: 0; }
+        .ai-gaps { margin-top: 8px; color: #a2857f; font-size: 11px; line-height: 1.6; }
+        .ai-error { padding: 15px 16px; border: 1px solid #f0dada; border-radius: 10px; background: #fdf7f7; color: #a45757; font-size: 12px; line-height: 1.7; }
+        .ai-error strong { display: block; margin-bottom: 5px; color: #964a4a; font-size: 12px; }
+        .ai-error ul { margin: 6px 0 0; padding-left: 17px; }
+        .ai-empty { padding: 36px 20px; text-align: center; color: #98a19b; font-size: 12px; }
+        .ai-empty .icon { width: 28px; height: 28px; margin-bottom: 8px; color: #bcc6c0; }
+
         @media (max-width: 1180px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .builder-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -715,7 +750,76 @@
         <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
             <div class="modal-header"><div><h2 class="modal-title" id="detailTitle">详情</h2><p class="modal-description" id="detailDescription"></p></div><button class="modal-close" type="button" data-close="detailModal" aria-label="关闭"><svg class="icon"><use href="#icon-x"/></svg></button></div>
             <div class="modal-body" id="detailBody"></div>
-            <div class="modal-footer"><button class="btn btn-secondary" type="button" data-close="detailModal">关闭</button></div>
+            <div class="modal-footer" id="detailFooter"><button class="btn btn-secondary" type="button" data-close="detailModal">关闭</button></div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="aiMatchModal" hidden>
+        <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="aiMatchTitle">
+            <div class="modal-header">
+                <div><h2 class="modal-title" id="aiMatchTitle">AI 候选人匹配</h2><p class="modal-description" id="aiMatchSubtitle"></p></div>
+                <button class="modal-close" type="button" data-close="aiMatchModal" aria-label="关闭"><svg class="icon"><use href="#icon-x"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="ai-config" id="aiConfigPanel" hidden>
+                    <div class="form-grid">
+                        <div class="field full"><label for="aiBaseUrl">API 地址</label><input id="aiBaseUrl" placeholder="https://api.deepseek.com/v1"><div class="field-hint">OpenAI 兼容接口，需包含版本路径</div></div>
+                        <div class="field"><label for="aiModel">模型名称</label><input id="aiModel" placeholder="deepseek-chat"></div>
+                        <div class="field"><label for="aiApiKey">API Key</label><input id="aiApiKey" type="password" placeholder="sk-..." autocomplete="off"></div>
+                    </div>
+                    <div class="field-hint">Key 仅保存在当前浏览器，用于直接调用该接口，不会发送到本系统服务器；请使用支持浏览器跨域调用的服务。</div>
+                    <div class="ai-config-actions">
+                        <button class="btn btn-secondary" type="button" id="aiConfigCancel">收起</button>
+                        <button class="btn btn-primary" type="button" id="aiConfigSave"><svg class="icon"><use href="#icon-check"/></svg>保存设置</button>
+                    </div>
+                </div>
+                <div id="aiIntro">
+                    <div class="ai-intro-card">
+                        <div class="ai-intro-icon"><svg class="icon"><use href="#icon-sparkles"/></svg></div>
+                        <div>
+                            <div class="ai-intro-title">从人才库中智能推荐候选人</div>
+                            <p>AI 会结合岗位 JD 与候选人简历，给出匹配度、推荐理由和能力缺口，帮助快速锁定人选。</p>
+                            <div class="ai-intro-meta" id="aiIntroMeta"></div>
+                        </div>
+                        <button class="btn btn-primary" type="button" id="aiRunMatch"><svg class="icon"><use href="#icon-sparkles"/></svg>开始匹配</button>
+                    </div>
+                </div>
+                <div id="aiLoading" hidden>
+                    <div class="ai-loading">
+                        <span class="ai-spinner"></span>
+                        <div><div class="primary-text">正在分析候选人简历...</div><div class="secondary-text">通常需要 5-20 秒，请保持窗口打开</div></div>
+                    </div>
+                </div>
+                <div id="aiResults" hidden></div>
+                <div id="aiError" class="ai-error" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" type="button" id="aiOpenConfig" style="margin-right:auto">AI 设置</button>
+                <button class="btn btn-secondary" type="button" data-close="aiMatchModal">关闭</button>
+                <button class="btn btn-primary" type="button" id="aiRunMatchFooter" hidden><svg class="icon"><use href="#icon-sparkles"/></svg>重新匹配</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="aiRecommendModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiRecommendTitle">
+            <div class="modal-header">
+                <div><h2 class="modal-title" id="aiRecommendTitle">加入推荐</h2><p class="modal-description">为匹配候选人创建一条推荐记录</p></div>
+                <button class="modal-close" type="button" data-close="aiRecommendModal" aria-label="关闭"><svg class="icon"><use href="#icon-x"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="field full"><label for="aiRecJob">推荐岗位</label><input id="aiRecJob" readonly></div>
+                    <div class="field full"><label for="aiRecCandidate">候选人</label><input id="aiRecCandidate" readonly></div>
+                    <div class="field"><label for="aiRecHunter">SOHO 猎头<span class="required">*</span></label><select id="aiRecHunter"></select></div>
+                    <div class="field"><label for="aiRecStage">推荐进度</label><select id="aiRecStage"></select></div>
+                </div>
+                <div class="field-hint" style="margin-top:12px">确认后会在推荐管理中生成记录，可继续更新面试与 Offer 进度。</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-close="aiRecommendModal">取消</button>
+                <button class="btn btn-primary" type="button" id="aiRecConfirm"><svg class="icon"><use href="#icon-send"/></svg>确认加入推荐</button>
+            </div>
         </div>
     </div>
 
@@ -1068,6 +1172,7 @@
             $('detailTitle').textContent = `${candidate.name} · 候选人简历`;
             $('detailDescription').textContent = `${candidate.source === 'pdf' ? `来源文件：${candidate.fileName || 'PDF 简历'}` : '来源：文本粘贴'} · ${formatDate(candidate.createdAt)} 入库`;
             $('detailBody').innerHTML = `<div class="detail-section"><div class="detail-grid">${detailField('当前职位', candidate.title)}${detailField('当前公司', candidate.company)}${detailField('工作经验', candidate.experience)}${detailField('期望薪资', candidate.salary)}${detailField('手机号码', candidate.phone)}${detailField('电子邮箱', candidate.email)}</div></div><div class="detail-section"><div class="detail-label">完整简历</div><pre class="document-preview">${e(candidate.content)}</pre></div>`;
+            $('detailFooter').innerHTML = `<button class="btn btn-secondary" type="button" data-close="detailModal">关闭</button>`;
             openModal('detailModal');
         }
 
@@ -1081,6 +1186,7 @@
             $('detailTitle').textContent = `${job.title} · 岗位 JD`;
             $('detailDescription').textContent = `${job.company} · ${job.department || '综合部门'} · ${formatDate(job.createdAt)} 发布`;
             $('detailBody').innerHTML = `<div class="detail-section"><div class="detail-grid">${detailField('招聘企业', job.company)}${detailField('所属部门', job.department)}${detailField('工作地点', job.location)}${detailField('薪资范围', job.salary)}${detailField('招聘人数', `${job.headcount || 1} 人`)}${detailField('JD 来源', jobSourceLabel(job))}</div></div><div class="detail-section"><div class="detail-label">完整岗位描述</div><pre class="document-preview">${e(job.content)}</pre></div>`;
+            $('detailFooter').innerHTML = `<button class="btn btn-secondary" type="button" data-action="ai-match-job" data-id="${e(job.id)}">${icon('sparkles')}AI 匹配候选人</button><button class="btn btn-secondary" type="button" data-close="detailModal">关闭</button>`;
             openModal('detailModal');
         }
 
@@ -1437,6 +1543,265 @@
             showToast('模板已下载，按表头填好后上传即可');
         }
 
+        /* ---------- AI 候选人匹配 ---------- */
+        const AI_CONFIG_KEY = 'talent-link-ai-config';
+        const AI_DEFAULT_CONFIG = { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', apiKey: '' };
+        const AI_MAX_CANDIDATES = 30;
+        const aiState = { jobId: '', candidateId: '', results: [], ran: false };
+
+        function loadAiConfig() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(AI_CONFIG_KEY) || '{}');
+                return { ...AI_DEFAULT_CONFIG, ...stored };
+            } catch (error) { return { ...AI_DEFAULT_CONFIG }; }
+        }
+
+        let aiConfig = loadAiConfig();
+        const aiConfigured = () => Boolean(aiConfig.baseUrl && aiConfig.model && aiConfig.apiKey);
+
+        function fillAiConfigForm() {
+            $('aiBaseUrl').value = aiConfig.baseUrl || '';
+            $('aiModel').value = aiConfig.model || '';
+            $('aiApiKey').value = aiConfig.apiKey || '';
+        }
+
+        function renderAiIntroMeta() {
+            $('aiIntroMeta').innerHTML = [
+                `<span>人才库 ${db.candidates.length} 位候选人</span>`,
+                `<span>${aiState.ran ? '已完成匹配' : '尚未匹配'}</span>`,
+                `<span>${aiConfigured() ? `模型 ${e(aiConfig.model)}` : 'AI 未配置'}</span>`
+            ].join('');
+        }
+
+        function openAiMatch(job) {
+            if (!job) return;
+            aiState.jobId = job.id;
+            aiState.candidateId = '';
+            aiState.results = [];
+            aiState.ran = false;
+            $('aiMatchSubtitle').textContent = `${job.title} · ${job.company} · 从人才库 ${db.candidates.length} 位候选人中筛选`;
+            $('aiConfigPanel').hidden = true;
+            $('aiResults').innerHTML = '';
+            $('aiError').innerHTML = '';
+            $('aiRunMatchFooter').hidden = true;
+            fillAiConfigForm();
+            renderAiIntroMeta();
+            setAiView('intro');
+            openModal('aiMatchModal');
+        }
+
+        function setAiView(view) {
+            $('aiIntro').hidden = view !== 'intro';
+            $('aiLoading').hidden = view !== 'loading';
+            $('aiResults').hidden = view !== 'results';
+            $('aiError').hidden = view !== 'error';
+            $('aiRunMatchFooter').hidden = !['results', 'error'].includes(view);
+        }
+
+        function aiErrorBox(title, hints = []) {
+            $('aiError').innerHTML = `<strong>${e(title)}</strong>${hints.length ? `<ul>${hints.map(hint => `<li>${e(hint)}</li>`).join('')}</ul>` : ''}`;
+            setAiView('error');
+        }
+
+        function saveAiSettings() {
+            const baseUrl = $('aiBaseUrl').value.trim().replace(/\/+$/, '');
+            const model = $('aiModel').value.trim();
+            const apiKey = $('aiApiKey').value.trim();
+            if (!baseUrl || !model || !apiKey) { showToast('请完整填写 API 地址、模型和 API Key', 'error'); return; }
+            if (!/^https?:\/\//i.test(baseUrl)) { showToast('API 地址需以 http:// 或 https:// 开头', 'error'); return; }
+            aiConfig = { baseUrl, model, apiKey };
+            try {
+                localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig));
+            } catch (error) {
+                showToast('设置保存失败，浏览器本地存储不可用', 'error');
+                return;
+            }
+            $('aiConfigPanel').hidden = true;
+            renderAiIntroMeta();
+            showToast('AI 设置已保存在本机浏览器');
+        }
+
+        function buildAiPrompt(job, candidates) {
+            const jobLines = [
+                `岗位名称：${job.title}`,
+                `招聘企业：${job.company}`,
+                job.department ? `所属部门：${job.department}` : '',
+                job.location ? `工作地点：${job.location}` : '',
+                job.salary ? `薪资范围：${job.salary}` : '',
+                job.headcount ? `招聘人数：${job.headcount}` : '',
+                '',
+                '岗位 JD：',
+                String(job.content || '').replace(/\n{3,}/g, '\n\n').slice(0, 2200)
+            ].filter(Boolean);
+            const candidateBlocks = candidates.map(candidate => [
+                `- id: ${candidate.id}`,
+                `  姓名：${candidate.name}｜当前职位：${candidate.title}${candidate.company ? `｜公司：${candidate.company}` : ''}`,
+                candidate.experience ? `  经验：${candidate.experience}` : '',
+                candidate.salary ? `  期望薪资：${candidate.salary}` : '',
+                `  简历：${String(candidate.content || '').replace(/\s+/g, ' ').slice(0, 700)}`
+            ].filter(Boolean).join('\n')).join('\n\n');
+            return [
+                '请评估以下候选人与岗位的匹配度。',
+                '',
+                '【岗位信息】',
+                jobLines.join('\n'),
+                '',
+                '【候选人列表】',
+                candidateBlocks,
+                '',
+                '要求：',
+                '1. 只评估上述候选人，不得虚构人员或 id；',
+                '2. 综合岗位职责、必备技能、经验年限、行业与薪资匹配度打分；',
+                '3. 只输出 JSON，不要输出 Markdown 代码块或其他说明文字，格式为：',
+                '{"matches":[{"id":"候选人id","score":85,"reason":"2-3 句中文推荐理由","strengths":["优势1","优势2"],"gaps":["能力缺口1"]}]}',
+                '4. score 为 0-100 的整数，低于 50 分不返回；最多返回 8 位，按分数从高到低排序；',
+                '5. reason、strengths、gaps 使用简体中文，strengths 与 gaps 各不超过 3 条。'
+            ].join('\n');
+        }
+
+        function extractAiJson(content) {
+            const text = String(content || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+            try { return JSON.parse(text); } catch (error) { /* 继续截取 JSON 片段 */ }
+            const start = text.indexOf('{');
+            const end = text.lastIndexOf('}');
+            if (start >= 0 && end > start) {
+                try { return JSON.parse(text.slice(start, end + 1)); } catch (error) { /* 落到下方报错 */ }
+            }
+            throw new Error('AI 返回内容不是有效 JSON');
+        }
+
+        async function runAiMatch() {
+            const job = getJob(aiState.jobId);
+            if (!job) { showToast('岗位不存在或已删除', 'error'); return; }
+            if (!db.candidates.length) {
+                aiErrorBox('人才库还没有候选人', ['请先在「候选人简历」页面添加候选人，再回来使用 AI 匹配。']);
+                return;
+            }
+            if (!aiConfigured()) {
+                $('aiConfigPanel').hidden = false;
+                fillAiConfigForm();
+                $('aiBaseUrl').focus();
+                showToast('请先配置 AI 接口和 API Key', 'error');
+                setAiView('intro');
+                return;
+            }
+            const candidates = db.candidates.slice(0, AI_MAX_CANDIDATES);
+            setAiView('loading');
+            $('aiRunMatchFooter').disabled = true;
+            try {
+                const response = await fetch(`${aiConfig.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${aiConfig.apiKey}` },
+                    body: JSON.stringify({
+                        model: aiConfig.model,
+                        temperature: 0.2,
+                        messages: [
+                            { role: 'system', content: '你是一位资深猎头顾问，擅长把候选人简历与岗位 JD 做精准匹配，并且只输出合法 JSON。' },
+                            { role: 'user', content: buildAiPrompt(job, candidates) }
+                        ]
+                    })
+                });
+                if (!response.ok) {
+                    const detail = await response.text().catch(() => '');
+                    throw new Error(`HTTP ${response.status}${detail ? ` · ${detail.slice(0, 160)}` : ''}`);
+                }
+                const payload = await response.json();
+                const content = payload?.choices?.[0]?.message?.content || '';
+                const parsed = extractAiJson(content);
+                const matches = Array.isArray(parsed?.matches) ? parsed.matches : [];
+                const byId = new Map(candidates.map(candidate => [candidate.id, candidate]));
+                const toList = value => Array.isArray(value)
+                    ? value.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()).slice(0, 3)
+                    : [];
+                const results = matches.map(match => {
+                    const candidate = byId.get(String(match?.id || ''));
+                    if (!candidate) return null;
+                    return {
+                        id: candidate.id,
+                        score: Math.max(0, Math.min(100, Math.round(Number(match?.score) || 0))),
+                        reason: String(match?.reason || '').trim().slice(0, 300),
+                        strengths: toList(match?.strengths),
+                        gaps: toList(match?.gaps)
+                    };
+                }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8);
+                aiState.results = results;
+                aiState.ran = true;
+                renderAiResults(results);
+                renderAiIntroMeta();
+                setAiView('results');
+                showToast(results.length ? `AI 已推荐 ${results.length} 位候选人` : 'AI 未发现匹配度较高的候选人');
+            } catch (error) {
+                const message = error?.message || '未知错误';
+                if (/HTTP (401|403)/.test(message)) aiErrorBox('鉴权失败', ['请检查 API Key 是否正确、是否有该模型的使用权限。', message]);
+                else if (/HTTP 404/.test(message)) aiErrorBox('接口地址不正确', ['API 地址需包含版本路径，例如 https://api.deepseek.com/v1。', message]);
+                else if (/HTTP 429/.test(message)) aiErrorBox('请求过于频繁或额度不足', ['请稍后重试，或检查账户余额与限流设置。', message]);
+                else if (error instanceof TypeError || /Failed to fetch|NetworkError|network/i.test(message)) aiErrorBox('无法连接 AI 服务', ['请确认网络可访问该接口。', '该服务需要允许浏览器跨域调用（CORS）；如不支持，可填写支持 CORS 的代理地址。', message]);
+                else if (/JSON/.test(message)) aiErrorBox('AI 返回内容无法解析', ['可尝试更换模型，或减少候选人数量后重试。', message]);
+                else aiErrorBox('匹配失败', [message]);
+            } finally {
+                $('aiRunMatchFooter').disabled = false;
+            }
+        }
+
+        function renderAiResults(results) {
+            const existing = new Set(db.recommendations.filter(record => record.jobId === aiState.jobId).map(record => record.candidateId));
+            const meta = `<div class="ai-results-meta"><span>已分析 ${Math.min(db.candidates.length, AI_MAX_CANDIDATES)} 位候选人，推荐 ${results.length} 位</span><span>模型 ${e(aiConfig.model)}</span></div>`;
+            if (!results.length) {
+                $('aiResults').innerHTML = `${meta}<div class="ai-empty">${icon('files')}<div>暂未找到匹配度较高的候选人</div><div class="secondary-text">补充候选人简历后可以重新匹配</div></div>`;
+                return;
+            }
+            $('aiResults').innerHTML = meta + results.map(result => {
+                const candidate = getCandidate(result.id);
+                if (!candidate) return '';
+                const level = result.score >= 80 ? 'high' : result.score >= 60 ? 'mid' : 'low';
+                const already = existing.has(candidate.id);
+                return `<div class="ai-result">
+                    <div class="ai-result-head">
+                        <div class="avatar tone-${avatarTone(candidate.id)}">${e(candidate.name.slice(-1))}</div>
+                        <div class="cell-stack"><div class="primary-text">${e(candidate.name)}<span class="ai-score ${level}">${result.score} 分</span></div><div class="secondary-text">${e(candidate.title)}${candidate.company ? ` · ${e(candidate.company)}` : ''}${candidate.experience ? ` · ${e(candidate.experience)}` : ''}</div></div>
+                        <button class="btn btn-secondary" type="button" data-action="ai-add-recommend" data-id="${e(candidate.id)}" ${already ? 'disabled' : ''}>${already ? '已在推荐中' : '加入推荐'}</button>
+                    </div>
+                    <p class="ai-reason">${e(result.reason || 'AI 未提供说明')}</p>
+                    ${result.strengths.length ? `<div class="tag-list">${result.strengths.map(item => `<span class="tag">${e(item)}</span>`).join('')}</div>` : ''}
+                    ${result.gaps.length ? `<div class="ai-gaps">待关注：${result.gaps.map(item => e(item)).join('；')}</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function openAiRecommend(candidateId) {
+            const candidate = getCandidate(candidateId);
+            const job = getJob(aiState.jobId);
+            if (!candidate || !job) return;
+            aiState.candidateId = candidateId;
+            $('aiRecJob').value = `${job.title} · ${job.company}`;
+            $('aiRecCandidate').value = `${candidate.name} · ${candidate.title}`;
+            $('aiRecHunter').innerHTML = options(db.hunters.filter(hunter => hunter.status !== '暂停合作'), db.hunters.length ? '请选择 SOHO 猎头' : '请先创建猎头档案', hunter => `${hunter.name}｜${hunter.city || '城市未知'}`);
+            $('aiRecStage').innerHTML = options(stages, '请选择推荐进度', stage => stage.label);
+            $('aiRecStage').value = 'recommended';
+            $('aiRecHunter').disabled = !db.hunters.length;
+            openModal('aiRecommendModal');
+        }
+
+        function confirmAiRecommend() {
+            const jobId = aiState.jobId;
+            const candidateId = aiState.candidateId;
+            const hunterId = $('aiRecHunter').value;
+            const stage = $('aiRecStage').value || 'recommended';
+            if (!hunterId) { showToast('请选择负责的 SOHO 猎头', 'error'); return; }
+            if (db.recommendations.some(record => record.jobId === jobId && record.candidateId === candidateId)) { showToast('该候选人已在该岗位的推荐列表中', 'error'); return; }
+            if (db.recommendations.some(record => record.jobId === jobId && record.hunterId === hunterId && record.candidateId === candidateId)) { showToast('该猎头已推荐过这位候选人', 'error'); return; }
+            db.recommendations.unshift({
+                id: uid('r'), jobId, hunterId, candidateId, stage,
+                createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+            });
+            saveData();
+            renderAll();
+            closeModal('aiRecommendModal');
+            renderAiResults(aiState.results);
+            openModal('aiMatchModal');
+            showToast('已加入推荐，可在推荐管理中跟进进度');
+        }
+
         /* ---------- 事件绑定 ---------- */
         document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
         $('mobileMenu').addEventListener('click', () => { $('sidebar').classList.add('open'); $('sidebarScrim').classList.add('open'); });
@@ -1446,7 +1811,10 @@
         $('addJob').addEventListener('click', () => { resetUploadForm('job'); $('jobHeadcount').value = 1; openModal('jobModal'); });
         $('batchImportJobs').addEventListener('click', openBatchImport);
         $('focusBuilder').addEventListener('click', () => { $('workflowCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('recJob').focus(), 350); });
-        document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => closeModal(button.dataset.close)));
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('[data-close]');
+            if (trigger) closeModal(trigger.dataset.close);
+        });
         document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('mousedown', event => { if (event.target === backdrop) closeModal(backdrop.id); }));
         document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.modal-backdrop:not([hidden])').forEach(modal => closeModal(modal.id)); });
         $('hunterSearch').addEventListener('input', renderHunters);
@@ -1544,6 +1912,15 @@
             updateBatchPreview();
         });
         $('batchImportConfirm').addEventListener('click', importBatchJobs);
+        $('aiRunMatch').addEventListener('click', runAiMatch);
+        $('aiRunMatchFooter').addEventListener('click', runAiMatch);
+        $('aiOpenConfig').addEventListener('click', () => {
+            $('aiConfigPanel').hidden = !$('aiConfigPanel').hidden;
+            if (!$('aiConfigPanel').hidden) { fillAiConfigForm(); $('aiBaseUrl').focus(); }
+        });
+        $('aiConfigCancel').addEventListener('click', () => { $('aiConfigPanel').hidden = true; });
+        $('aiConfigSave').addEventListener('click', saveAiSettings);
+        $('aiRecConfirm').addEventListener('click', confirmAiRecommend);
 
         $('recJob').addEventListener('change', () => { $('recHunter').value = ''; $('recCandidate').value = ''; $('recStage').value = ''; updateBuilderState(); });
         $('recHunter').addEventListener('change', () => { $('recCandidate').value = ''; $('recStage').value = ''; updateBuilderState(); });
@@ -1579,6 +1956,8 @@
             if (action === 'edit-hunter') openHunterForm(getHunter(id));
             if (action === 'view-candidate') showCandidateDetail(getCandidate(id));
             if (action === 'view-job') showJobDetail(getJob(id));
+            if (action === 'ai-match-job') openAiMatch(getJob(id));
+            if (action === 'ai-add-recommend') openAiRecommend(id);
             if (action === 'delete-hunter') {
                 const item = getHunter(id);
                 if (!item) return;
